@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/noto-sans-arabic';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<!doctype html>
+<html lang="ckb" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#04140d" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f2f9f5" media="(prefers-color-scheme: light)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="حاسیبە" />
+    <title>{title}</title>
+    <link rel="icon" href={`${base}/icons/icon.png`} type="image/png" />
+    <link rel="apple-touch-icon" sizes="120x120" href={`${base}/icons/apple-touch-icon-120x120.png`} />
+    <link rel="apple-touch-icon" sizes="152x152" href={`${base}/icons/apple-touch-icon-152x152.png`} />
+    <link rel="apple-touch-icon" sizes="167x167" href={`${base}/icons/apple-touch-icon-167x167.png`} />
+    <link rel="apple-touch-icon" sizes="180x180" href={`${base}/icons/apple-touch-icon-180x180.png`} />
+    <link rel="manifest" href={`${base}/manifest.webmanifest`} />
+  </head>
+  <body>
+    <slot />
+
+    <script is:inline define:vars={{ base }}>
+      // Offline support (service workers need https or localhost).
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        window.addEventListener('load', async () => {
+          try {
+            await navigator.serviceWorker.register(`${base}/sw.js`, { scope: `${base}/` });
+            const reg = await navigator.serviceWorker.ready;
+            const urls = new Set([location.href]);
+            performance
+              .getEntriesByType('resource')
+              .forEach((e) => e.name.startsWith(location.origin) && urls.add(e.name));
+            reg.active && reg.active.postMessage({ type: 'precache', urls: [...urls] });
+          } catch (e) {
+            /* offline support is optional */
+          }
+        });
+      }
+    </script>
+  </body>
+</html>
