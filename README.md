@@ -32,10 +32,10 @@ Requires Node 22.23+ (Astro 7).
 
 ```
 src/lib/calculate.js        formula, parsing, formatting (framework-free, tested)
-src/components/             Calculator.astro (UI + behaviour), Icon.astro
+src/components/             Calculator.astro (UI + behaviour)
 src/layouts/Layout.astro    <head>, fonts, service-worker registration
 src/styles/global.css       colour tokens (dark/light), base styles
-public/                     icons, web manifest, service worker (offline support)
+public/                     favicon.svg, PNG icons (home screen/PWA), web manifest, service worker
 tests/                      node:test unit tests
 ```
 
