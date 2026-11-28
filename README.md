@@ -8,7 +8,6 @@ A small calculator website (Kurdish Sorani, right-to-left) built with [Astro](ht
 result = profit
        + (creditorsEnd - creditorsStart)   // داواکارەکان
        + (cashStart     - cashEnd)         // پارەی ماڵەوە
-       -  expenses
        - (stockEnd      - stockStart)      // هەیەی بەرهەم
        - (debtorsEnd    - debtorsStart)    // قەرزدارەکان
 ```

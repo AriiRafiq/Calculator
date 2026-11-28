@@ -7,10 +7,10 @@ related_targets: []
 
 # Surface brief: calculator (src/pages/index.astro)
 
-Mode: Operate. Phone-first, one-handed entry of ten figures; the result is read at the bottom.
+Mode: Operate. Phone-first, one-handed entry of nine figures; the result is read at the bottom.
 
 ## Audience, job, constraints
-Owner and team entering ten start/end figures, then reading one number and how each group moved it. Formula, ten fields, Kurdish RTL, saved values, offline fixed (PRODUCT.md).
+Owner and team entering nine start/end figures, then reading one number and how each group moved it. Formula, nine fields, Kurdish RTL, saved values, offline fixed (PRODUCT.md).
 
 ## Direction contract
 

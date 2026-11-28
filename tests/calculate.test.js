@@ -2,8 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FIELD_IDS, parseValue, isIncomplete, calculate, breakdown, formatNumber } from '../src/lib/calculate.js';
 
-// The original site's formula, copied verbatim from the old script.js
-// (num1..num10 map to FIELD_IDS in order).
+// The original site's formula, copied verbatim from the old script.js. It had a
+// third input (num3 = expenses) that was later removed from the site because it was
+// always 0, so comparisons below pass 0 there.
 function legacy([num1, num2, num3, num4, num5, num6, num7, num8, num9, num10]) {
   const A = num1 - num2;
   const B = num3;
@@ -14,12 +15,15 @@ function legacy([num1, num2, num3, num4, num5, num6, num7, num8, num9, num10]) {
   return D + F + A - B - C - E;
 }
 
+// Map the site's 9 fields (FIELD_IDS order) onto the original 10 inputs, with expenses (num3) = 0.
+const ORIGINAL_ORDER = ['cashStart', 'cashEnd', null, 'stockStart', 'stockEnd', 'profit', 'debtorsStart', 'debtorsEnd', 'creditorsStart', 'creditorsEnd'];
 const toValues = (arr) => Object.fromEntries(FIELD_IDS.map((id, i) => [id, arr[i]]));
+const toLegacy = (v) => ORIGINAL_ORDER.map((id) => (id ? v[id] : 0));
 
 test('calculate() matches the original formula for random inputs', () => {
   for (let t = 0; t < 1000; t++) {
     const arr = FIELD_IDS.map(() => Math.round((Math.random() * 2000 - 500) * 100) / 100);
-    assert.equal(calculate(toValues(arr)), legacy(arr));
+    assert.equal(calculate(toValues(arr)), legacy(toLegacy(toValues(arr))));
   }
 });
 
@@ -72,6 +76,24 @@ test('isIncomplete flags numbers still being typed, not errors or empties', () =
 test('calculate() handles negative inputs like the original formula', () => {
   for (let t = 0; t < 500; t++) {
     const arr = FIELD_IDS.map(() => Math.round((Math.random() * 2000 - 1000) * 100) / 100);
-    assert.equal(calculate(toValues(arr)), legacy(arr));
+    assert.equal(calculate(toValues(arr)), legacy(toLegacy(toValues(arr))));
   }
+});
+
+test('worked example: net profit already after expenses gives 0 when the books balance', () => {
+  // Figures from the owner's accounting app (amounts in dollars).
+  const v = {
+    cashStart: 859.4, cashEnd: -169,
+    stockStart: 0, stockEnd: 0,
+    profit: 2361.6,
+    debtorsStart: 74490, debtorsEnd: 80355,
+    creditorsStart: 50476, creditorsEnd: 52951,
+  };
+  assert.equal(formatNumber(calculate(v)), '0');
+});
+
+test('there is no expenses field any more', () => {
+  assert.equal(FIELD_IDS.length, 9);
+  assert.ok(!FIELD_IDS.includes('expenses'));
+  assert.ok(!breakdown(toValues(FIELD_IDS.map(() => 1))).some((t) => t.key === 'expenses'));
 });

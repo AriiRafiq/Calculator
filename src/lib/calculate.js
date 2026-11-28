@@ -6,7 +6,6 @@
  *   result = profit
  *          + (creditorsEnd - creditorsStart)   // داواکارەکان
  *          + (cashStart     - cashEnd)         // پارەی ماڵەوە
- *          -  expenses
  *          - (stockEnd      - stockStart)      // هەیەی بەرهەم
  *          - (debtorsEnd    - debtorsStart)    // قەرزدارەکان
  */
@@ -14,7 +13,6 @@
 /** Field ids in the order they appear on the page. */
 export const FIELD_IDS = [
   'cashStart', 'cashEnd',
-  'expenses',
   'stockStart', 'stockEnd',
   'profit',
   'debtorsStart', 'debtorsEnd',
@@ -71,7 +69,6 @@ export function breakdown(v) {
     { key: 'profit', value: v.profit },
     { key: 'creditors', value: v.creditorsEnd - v.creditorsStart },
     { key: 'cash', value: v.cashStart - v.cashEnd },
-    { key: 'expenses', value: -v.expenses },
     { key: 'stock', value: -(v.stockEnd - v.stockStart) },
     { key: 'debtors', value: -(v.debtorsEnd - v.debtorsStart) },
   ];
@@ -86,7 +83,6 @@ export function calculate(v) {
     v.profit +
     (v.creditorsEnd - v.creditorsStart) +
     (v.cashStart - v.cashEnd) -
-    v.expenses -
     (v.stockEnd - v.stockStart) -
     (v.debtorsEnd - v.debtorsStart)
   );

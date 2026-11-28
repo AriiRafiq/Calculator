@@ -10,10 +10,10 @@ web
 Astro 7 (static output), deployed to GitHub Pages via GitHub Actions. No UI framework; plain Astro components, one global stylesheet plus scoped styles.
 
 ## Users
-The owner and their team, using it on a phone (a private working tool, not a public site). They enter ten figures and need one trustworthy number quickly, often repeatedly, so remembered values and offline use matter.
+The owner and their team, using it on a phone (a private working tool, not a public site). They enter nine figures and need one trustworthy number quickly, often repeatedly, so remembered values and offline use matter.
 
 ## Product Purpose
-حاسیبە ("calculator") turns ten start/end figures into one result. Success is entering the figures fast and trusting the number, with the breakdown available to check how each term contributed.
+حاسیبە ("calculator") turns nine start/end figures into one result. Success is entering the figures fast and trusting the number, with the breakdown available to check how each term contributed.
 
 ## Positioning
 A purpose-built, Kurdish Sorani right-to-left calculator for this specific calculation, not a generic arithmetic calculator. It shows which term pushed the result up or down.
@@ -22,8 +22,9 @@ A purpose-built, Kurdish Sorani right-to-left calculator for this specific calcu
 Phone-first, one-handed entry of ten numbers in a fixed order (Enter moves to the next field). Digits may be typed as Latin, Arabic-Indic or Persian numerals; results display in Latin digits rounded to 2 decimals. Installable and usable offline.
 
 ## Capabilities and Constraints
-- The formula and the ten fields are fixed and must not change (src/lib/calculate.js, unit-tested against the original implementation):
-  result = profit + (creditorsEnd - creditorsStart) + (cashStart - cashEnd) - expenses - (stockEnd - stockStart) - (debtorsEnd - debtorsStart)
+- The formula and the nine fields are fixed and must not change without the owner's say (src/lib/calculate.js, unit-tested against the original implementation with expenses = 0):
+  result = profit + (creditorsEnd - creditorsStart) + (cashStart - cashEnd) - (stockEnd - stockStart) - (debtorsEnd - debtorsStart)
+- History: the original site also had an Expenses field subtracted in the formula. The owner always entered 0 there and had it removed (the profit field takes the app's Net profit, which is already after expenses).
 - Kurdish Sorani, right-to-left UI. Existing wording is kept (field names, "ئەنجام", "پاککردنەوە").
 - Values persist in localStorage; reset clears them; validation flags non-numeric input; live result as you type.
 - Offline/installable (web manifest + service worker). Static hosting under a possible sub-path (BASE_PATH).
@@ -38,7 +39,7 @@ No testimonials, screenshots, or marketing assets exist and none should be inven
 
 ## Product Principles
 - The number is the product: the result must be unmistakable and trustworthy.
-- Entering ten figures on a phone should be fast and forgiving (digits in any script, no dead ends).
+- Entering nine figures on a phone should be fast and forgiving (digits in any script, no dead ends).
 - Show your working: the breakdown makes the result checkable.
 - RTL is the native direction, not a mirrored afterthought.
 - Work offline and remember the user's figures.
