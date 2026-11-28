@@ -1,43 +1,52 @@
+/*
+ * Design tokens. Slate and orange come from the app icon (public/icons);
+ * green and red are reserved for gain and loss.
+ */
 :root {
-  color-scheme: dark light;
+  color-scheme: light dark;
 
-  --bg: #04140d;
-  --bg-glow: #0a4a2c;
-  --surface: rgba(255, 255, 255, 0.06);
-  --surface-strong: rgba(255, 255, 255, 0.1);
-  --panel: #0c2a1c;
-  --border: rgba(255, 255, 255, 0.14);
-  --text: #ecfdf5;
-  --muted: #a3c4b3;
-  --accent: #34d399;
-  --accent-ink: #022c1c;
-  --input-bg: rgba(0, 0, 0, 0.28);
-  --input-border: rgba(255, 255, 255, 0.18);
-  --pos: #34d399;
-  --neg: #fb7185;
-  --shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  /* Surfaces */
+  --bg: #f3f4f7;
+  --surface: #ffffff;
+  --line: #e2e4ec;
+
+  /* Text */
+  --ink: #1d2030;
+  --muted: #5b6173; /* 5.9:1 on --surface */
+
+  /* Brand + interaction (orange is for the mark and focus only, never text) */
+  --accent: #e8700a;
+  --focus: rgba(232, 112, 10, 0.28);
+  --row-focus: #f5f6fa;
+
+  /* Meaning */
+  --pos: #0b7a4b;
+  --neg: #c42b3a;
+
+  /* Result block: slate, as in the icon, in both schemes */
+  --result-bg: #2a2e42;
+  --result-ink: #ffffff;
+  --result-muted: #b4b9cc;
+  --result-pos: #4ade9b;
+  --result-neg: #ff8793;
 
   --radius: 16px;
-  --font: 'Noto Sans Arabic Variable', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+  --font: 'Vazirmatn Variable', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --bg: #f2f9f5;
-    --bg-glow: #bfeed5;
-    --surface: #ffffff;
-    --surface-strong: #eaf6ef;
-    --panel: #e6f4ec;
-    --border: #d3e6db;
-    --text: #0a2819;
-    --muted: #4a6a58;
-    --accent: #047857;
-    --accent-ink: #ffffff;
-    --input-bg: #f7fbf9;
-    --input-border: #bcd5c7;
-    --pos: #047857;
-    --neg: #be123c;
-    --shadow: 0 10px 30px rgba(4, 80, 50, 0.12);
+    --bg: #14161f;
+    --surface: #1e2130;
+    --line: #2d3144;
+    --ink: #eceef5;
+    --muted: #a1a7bb; /* 6.8:1 on --surface */
+    --accent: #ff9f2e;
+    --focus: rgba(255, 159, 46, 0.3);
+    --row-focus: #272a3d;
+    --pos: #3ddc97;
+    --neg: #ff7a88;
+    --result-bg: #2a2e42;
   }
 }
 
@@ -50,6 +59,9 @@
 html {
   background: var(--bg);
   -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
 }
 
 body {
@@ -59,17 +71,29 @@ body {
   font-family: var(--font);
   font-size: 16px;
   line-height: 1.5;
-  color: var(--text);
-  background:
-    radial-gradient(900px 500px at 85% -10%, var(--bg-glow), transparent 60%),
-    radial-gradient(700px 400px at 0% 100%, var(--bg-glow), transparent 55%),
-    var(--bg);
-  background-attachment: fixed;
+  color: var(--ink);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--focus);
+  color: inherit;
 }
 
 :focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line);
+  border-radius: 8px;
 }
 
 .sr-only {

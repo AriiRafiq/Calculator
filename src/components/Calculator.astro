@@ -1,67 +1,57 @@
 ---
-import Icon from './Icon.astro';
-import type { IconName } from './Icon.astro';
-
-interface Section {
+interface Group {
+  key: string; // matches breakdown() keys in src/lib/calculate.js
   title: string;
-  icon: IconName;
   fields: { id: string; label?: string }[];
 }
 
 // Order matters: it is the tab / Enter-key order and matches FIELD_IDS in src/lib/calculate.js.
-const sections: Section[] = [
-  { title: 'پارەی ماڵەوە', icon: 'cash', fields: [{ id: 'cashStart', label: 'لە سەرەتا' }, { id: 'cashEnd', label: 'لە کۆتایی' }] },
-  { title: 'بڕی مەسرەف', icon: 'expenses', fields: [{ id: 'expenses' }] },
-  { title: 'هەیەی بەرهەم', icon: 'stock', fields: [{ id: 'stockStart', label: 'لە سەرەتا' }, { id: 'stockEnd', label: 'لە کۆتایی' }] },
-  { title: 'بڕی قازانجی کۆمپانیا', icon: 'profit', fields: [{ id: 'profit' }] },
-  { title: 'قەرزدارەکان', icon: 'debtors', fields: [{ id: 'debtorsStart', label: 'لە سەرەتا' }, { id: 'debtorsEnd', label: 'لە کۆتایی' }] },
-  { title: 'داواکارەکان', icon: 'creditors', fields: [{ id: 'creditorsStart', label: 'لە سەرەتا' }, { id: 'creditorsEnd', label: 'لە کۆتایی' }] },
+const groups: Group[] = [
+  { key: 'cash', title: 'پارەی ماڵەوە', fields: [{ id: 'cashStart', label: 'لە سەرەتا' }, { id: 'cashEnd', label: 'لە کۆتایی' }] },
+  { key: 'expenses', title: 'بڕی مەسرەف', fields: [{ id: 'expenses' }] },
+  { key: 'stock', title: 'هەیەی بەرهەم', fields: [{ id: 'stockStart', label: 'لە سەرەتا' }, { id: 'stockEnd', label: 'لە کۆتایی' }] },
+  { key: 'profit', title: 'بڕی قازانجی کۆمپانیا', fields: [{ id: 'profit' }] },
+  { key: 'debtors', title: 'قەرزدارەکان', fields: [{ id: 'debtorsStart', label: 'لە سەرەتا' }, { id: 'debtorsEnd', label: 'لە کۆتایی' }] },
+  { key: 'creditors', title: 'داواکارەکان', fields: [{ id: 'creditorsStart', label: 'لە سەرەتا' }, { id: 'creditorsEnd', label: 'لە کۆتایی' }] },
 ];
 
-const totalFields = sections.reduce((n, s) => n + s.fields.length, 0);
+const totalFields = groups.reduce((n, g) => n + g.fields.length, 0);
 let fieldIndex = 0;
-
-// Rows of the result breakdown (keys match breakdown() in src/lib/calculate.js).
-const rows = [
-  { key: 'profit', label: 'قازانجی کۆمپانیا' },
-  { key: 'creditors', label: 'داواکارەکان' },
-  { key: 'cash', label: 'پارەی ماڵەوە' },
-  { key: 'expenses', label: 'مەسرەف' },
-  { key: 'stock', label: 'هەیەی بەرهەم' },
-  { key: 'debtors', label: 'قەرزدارەکان' },
-];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <main class="app">
   <header class="top">
     <div class="brand">
-      <span class="logo"><Icon name="logo" size={26} /></span>
+      <img src={`${base}/icons/apple-touch-icon-120x120.png`} alt="" width="36" height="36" />
       <h1>حاسیبە</h1>
     </div>
     <button type="button" class="reset" id="reset-button">
-      <Icon name="reset" size={18} />
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7"></path><path d="M3 4v5h5"></path>
+      </svg>
       <span>پاککردنەوە</span>
     </button>
   </header>
 
   <form id="calc-form" novalidate autocomplete="off">
-    <div class="grid">
-      {
-        sections.map((section) => (
-          <fieldset class="card" data-pair={section.fields.length > 1}>
-            <legend>
-              <span class="chip"><Icon name={section.icon} size={20} /></span>
-              <span class="title" id={`t-${section.fields[0].id}`}>{section.title}</span>
-            </legend>
-            <div class="inputs">
-              {section.fields.map((field) => {
-                const index = fieldIndex++;
-                return (
-                  <div class="field">
-                    <label for={field.id}>
-                      <span class="sr-only">{section.title} – </span>
+    {
+      groups.map((group) => (
+        <section class="group" aria-labelledby={`h-${group.key}`}>
+          <div class="group-head">
+            <h2 id={`h-${group.key}`}>{group.title}</h2>
+            <span class="effect" data-contrib={group.key} dir="ltr">0</span>
+          </div>
+          <div class="rows">
+            {group.fields.map((field) => {
+              const index = fieldIndex++;
+              return (
+                <div class="field">
+                  <label class="row" for={field.id}>
+                    <span class="row-label">
+                      <span class="sr-only">{group.title} – </span>
                       {field.label ?? 'بڕ'}
-                    </label>
+                    </span>
                     <input
                       type="text"
                       id={field.id}
@@ -71,42 +61,25 @@ const rows = [
                       placeholder="0"
                       dir="ltr"
                     />
-                    <p class="error" data-error-for={field.id} hidden>ژمارەی دروست بنووسە</p>
-                  </div>
-                );
-              })}
-            </div>
-          </fieldset>
-        ))
-      }
-    </div>
+                  </label>
+                  <p class="error" id={`e-${field.id}`} data-error-for={field.id} hidden>
+                    ژمارەی دروست بنووسە
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))
+    }
   </form>
 
   <section class="result" id="result" data-state="empty" aria-labelledby="result-label">
     <div class="result-main">
-      <div>
-        <p class="result-label" id="result-label">ئەنجام</p>
-        <p class="hint" id="result-hint">ژمارەکان بنووسە بۆ بینینی ئەنجام</p>
-      </div>
-      <output class="value" id="result-value" dir="ltr" aria-live="polite">0</output>
+      <p class="result-label" id="result-label">ئەنجام</p>
+      <output class="value" id="result-value" dir="ltr">0</output>
     </div>
-
-    <details class="details">
-      <summary>
-        <span>وردەکاری</span>
-        <Icon name="chevron" size={18} />
-      </summary>
-      <ul>
-        {
-          rows.map((row) => (
-            <li data-row={row.key}>
-              <span>{row.label}</span>
-              <bdi dir="ltr" class="num">0</bdi>
-            </li>
-          ))
-        }
-      </ul>
-    </details>
+    <p class="hint" id="result-hint">ژمارەکان بنووسە بۆ بینینی ئەنجام</p>
   </section>
 
   <footer>
@@ -118,28 +91,34 @@ const rows = [
 <script>
   import { FIELD_IDS, parseValue, calculate, breakdown, formatNumber } from '../lib/calculate.js';
 
-  const STORAGE_KEY = 'calculator-values-v1'; // same key/format as the previous version
+  const STORAGE_KEY = 'calculator-values-v1'; // same key/format as previous versions
   const form = document.getElementById('calc-form') as HTMLFormElement;
   const inputs = FIELD_IDS.map((id) => document.getElementById(id) as HTMLInputElement);
   const result = document.getElementById('result') as HTMLElement;
   const valueEl = document.getElementById('result-value') as HTMLElement;
   const hintEl = document.getElementById('result-hint') as HTMLElement;
-  const rowEls = new Map<string, HTMLElement>(
-    [...document.querySelectorAll<HTMLElement>('[data-row]')].map((el) => [el.dataset.row!, el])
+  const effects = new Map<string, HTMLElement>(
+    [...document.querySelectorAll<HTMLElement>('[data-contrib]')].map((el) => [el.dataset.contrib!, el])
   );
 
   const HINT_EMPTY = 'ژمارەکان بنووسە بۆ بینینی ئەنجام';
   const HINT_ERROR = 'ژمارەی دروست بنووسە لە خانە نیشانکراوەکان';
 
   function setInvalid(input: HTMLInputElement, bad: boolean) {
-    input.classList.toggle('invalid', bad);
+    const field = input.closest('.field')!;
+    field.classList.toggle('invalid', bad);
     input.setAttribute('aria-invalid', String(bad));
-    const msg = document.querySelector<HTMLElement>(`[data-error-for="${input.id}"]`);
-    if (msg) {
-      msg.hidden = !bad;
-      input.toggleAttribute('aria-describedby', bad);
-      if (bad) input.setAttribute('aria-describedby', msg.id || (msg.id = `e-${input.id}`));
-    }
+    const msg = document.getElementById(`e-${input.id}`) as HTMLElement;
+    msg.hidden = !bad;
+    if (bad) input.setAttribute('aria-describedby', msg.id);
+    else input.removeAttribute('aria-describedby');
+  }
+
+  function clearEffects() {
+    effects.forEach((el) => {
+      el.textContent = '0';
+      delete el.dataset.sign;
+    });
   }
 
   function update() {
@@ -161,13 +140,14 @@ const rows = [
       result.dataset.state = 'error';
       hintEl.textContent = HINT_ERROR;
       valueEl.textContent = '—';
+      clearEffects();
       return;
     }
     if (!anyFilled) {
       result.dataset.state = 'empty';
       hintEl.textContent = HINT_EMPTY;
       valueEl.textContent = '0';
-      rowEls.forEach((el) => (el.querySelector('.num')!.textContent = '0'));
+      clearEffects();
       return;
     }
 
@@ -175,11 +155,11 @@ const rows = [
     result.dataset.state = total < 0 ? 'negative' : 'positive';
     hintEl.textContent = '';
     valueEl.textContent = formatNumber(total);
+    valueEl.dataset.long = String(valueEl.textContent.length > 10);
     for (const { key, value } of breakdown(values)) {
-      const el = rowEls.get(key);
+      const el = effects.get(key);
       if (!el) continue;
-      const num = el.querySelector('.num')!;
-      num.textContent = formatNumber(value, true);
+      el.textContent = formatNumber(value, true);
       el.dataset.sign = value > 0 ? 'pos' : value < 0 ? 'neg' : 'zero';
     }
   }
@@ -228,7 +208,6 @@ const rows = [
     } catch {
       /* ignore */
     }
-    rowEls.forEach((el) => delete el.dataset.sign);
     update();
     inputs[0].focus();
   });
@@ -241,9 +220,9 @@ const rows = [
 
 <style>
   .app {
-    width: min(100%, 760px);
+    width: min(100%, 520px);
     margin: 0 auto;
-    padding: 20px 16px 32px;
+    padding: 16px 16px 40px;
   }
 
   /* Header */
@@ -252,7 +231,8 @@ const rows = [
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-bottom: 20px;
+    min-height: 56px;
+    margin-bottom: 12px;
   }
 
   .brand {
@@ -261,22 +241,15 @@ const rows = [
     gap: 12px;
   }
 
-  .logo {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
-    color: var(--accent-ink);
-    background: linear-gradient(135deg, var(--accent), #10b981);
-    box-shadow: var(--shadow);
+  .brand img {
+    border-radius: 9px;
   }
 
   h1 {
     margin: 0;
-    font-size: 26px;
+    font-size: 22px;
     font-weight: 700;
-    letter-spacing: 0.2px;
+    line-height: 1.2;
   }
 
   .reset {
@@ -287,260 +260,197 @@ const rows = [
     padding: 0 16px;
     font: inherit;
     font-size: 14px;
-    color: var(--text);
+    font-weight: 500;
+    color: var(--ink);
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
     border-radius: 999px;
     cursor: pointer;
-    transition: background 0.15s, transform 0.1s;
+    transition: background-color 0.15s;
   }
 
   .reset:hover {
-    background: var(--surface-strong);
+    background: var(--row-focus);
   }
 
-  .reset:active {
-    transform: scale(0.97);
+  /* Groups */
+  .group {
+    margin-top: 24px;
   }
 
-  /* Cards */
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .group:first-of-type {
+    margin-top: 0;
   }
 
-  @media (min-width: 640px) {
-    .grid {
-      grid-template-columns: 1fr 1fr;
-    }
+  .group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 4px 8px;
   }
 
-  .card {
+  h2 {
     margin: 0;
-    padding: 16px;
-    min-width: 0;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .effect {
+    flex: none;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .effect[data-sign='pos'] {
+    color: var(--pos);
+  }
+
+  .effect[data-sign='neg'] {
+    color: var(--neg);
+  }
+
+  .rows {
     background: var(--surface);
-    border: 1px solid var(--border);
+    border: 1px solid var(--line);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    overflow: hidden;
   }
 
-  .card:focus-within {
-    border-color: var(--accent);
+  .field + .field {
+    border-top: 1px solid var(--line);
   }
 
-  legend {
+  /* One row per figure: label at the start, number at the far end. The whole row is the tap target. */
+  .row {
     display: flex;
     align-items: center;
-    gap: 10px;
-    float: inline-start; /* keeps the legend inside the card padding */
-    width: 100%;
-    padding: 0;
-    margin-bottom: 12px;
+    gap: 12px;
+    min-height: 60px;
+    padding: 0 16px;
+    cursor: text;
+    transition: background-color 0.15s, box-shadow 0.15s;
   }
 
-  .chip {
-    display: grid;
-    place-items: center;
+  .row:hover {
+    background: var(--row-focus);
+  }
+
+  .row:focus-within {
+    background: var(--row-focus);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .row-label {
     flex: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 10px;
-    color: var(--accent);
-    background: var(--surface-strong);
-  }
-
-  .title {
-    font-weight: 600;
-    font-size: 16px;
-  }
-
-  .inputs {
-    clear: both;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 10px;
-  }
-
-  .card[data-pair='true'] .inputs {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .field {
-    min-width: 0;
-  }
-
-  label {
-    display: block;
-    margin-bottom: 4px;
-    font-size: 13px;
+    min-width: 5.5em;
+    font-size: 15px;
     color: var(--muted);
   }
 
   input {
-    width: 100%;
-    min-height: 48px;
-    padding: 10px 12px;
+    flex: 1;
+    min-width: 0;
+    height: 56px;
+    padding: 0;
     font: inherit;
-    font-size: 18px; /* 16px+ prevents iOS zoom on focus */
-    font-variant-numeric: tabular-nums;
-    text-align: end;
-    color: var(--text);
-    background: var(--input-bg);
-    border: 1px solid var(--input-border);
-    border-radius: 10px;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    font-size: 20px; /* 16px+ prevents iOS zoom on focus */
+    font-weight: 600;
+    text-align: left;
+    color: var(--ink);
+    caret-color: var(--accent);
+    background: transparent;
+    border: 0;
+    outline: none;
   }
 
   input::placeholder {
+    font-weight: 400;
     color: var(--muted);
-    opacity: 0.6;
   }
 
-  input:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
-  }
-
-  input.invalid {
-    border-color: var(--neg);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--neg) 25%, transparent);
+  .field.invalid .row {
+    background: color-mix(in srgb, var(--neg) 8%, var(--surface));
+    box-shadow: inset 0 0 0 2px var(--neg);
   }
 
   .error {
-    margin: 4px 0 0;
-    font-size: 12.5px;
+    margin: 0;
+    padding: 0 16px 10px;
+    font-size: 13px;
     color: var(--neg);
   }
 
-  /* Result panel (a normal block at the bottom of the page) */
+  /* Result: a normal block after the last group */
   .result {
-    margin-top: 18px;
-    padding: 14px 16px;
-    background: var(--panel);
-    border: 1px solid var(--border);
+    margin-top: 28px;
+    padding: 20px;
+    color: var(--result-ink);
+    background: var(--result-bg);
     border-radius: var(--radius);
-    box-shadow: var(--shadow);
   }
 
   .result-main {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 4px 16px;
   }
 
   .result-label {
     margin: 0;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--result-muted);
+  }
+
+  .value {
+    display: block;
+    margin-right: auto; /* number sits at the far (left) end, in the same column as the inputs */
+    font-size: clamp(40px, 13vw, 56px);
+    font-weight: 700;
+    line-height: 1.15;
+    text-align: left;
+    word-break: break-all;
+  }
+
+  .value[data-long='true'] {
+    font-size: clamp(26px, 9vw, 38px);
+  }
+
+  .result[data-state='positive'] .value {
+    color: var(--result-pos);
+  }
+
+  .result[data-state='negative'] .value {
+    color: var(--result-neg);
+  }
+
+  .result[data-state='empty'] .value {
+    color: var(--result-muted);
+  }
+
+  .result[data-state='error'] .value,
+  .result[data-state='error'] .hint {
+    color: var(--result-neg);
   }
 
   .hint {
-    margin: 2px 0 0;
-    font-size: 12.5px;
-    color: var(--muted);
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: var(--result-muted);
   }
 
   .hint:empty {
     display: none;
   }
 
-  .value {
-    font-size: clamp(28px, 8vw, 40px);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.1;
-    word-break: break-all;
-    text-align: end;
-  }
-
-  .result[data-state='positive'] .value {
-    color: var(--pos);
-  }
-
-  .result[data-state='negative'] .value {
-    color: var(--neg);
-  }
-
-  .result[data-state='error'] .value,
-  .result[data-state='error'] .hint {
-    color: var(--neg);
-  }
-
-  .result[data-state='empty'] .value {
-    color: var(--muted);
-  }
-
-  .details {
-    margin-top: 10px;
-    border-top: 1px solid var(--border);
-    padding-top: 8px;
-  }
-
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    min-height: 36px;
-    font-size: 14px;
-    color: var(--muted);
-    cursor: pointer;
-    list-style: none;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  summary :global(svg) {
-    transition: transform 0.2s;
-  }
-
-  .details[open] summary :global(svg) {
-    transform: rotate(180deg);
-  }
-
-  .details ul {
-    margin: 6px 0 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .details li {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 6px 0;
-    font-size: 14px;
-    border-bottom: 1px dashed var(--border);
-  }
-
-  .details li:last-child {
-    border-bottom: 0;
-  }
-
-  .num {
-    font-variant-numeric: tabular-nums;
-    color: var(--muted);
-  }
-
-  .details li[data-sign='pos'] .num {
-    color: var(--pos);
-  }
-
-  .details li[data-sign='neg'] .num {
-    color: var(--neg);
-  }
-
   /* Footer */
   footer {
-    margin-top: 24px;
+    margin-top: 28px;
     text-align: center;
     font-size: 13px;
     color: var(--muted);
@@ -550,19 +460,14 @@ const rows = [
     margin: 0;
   }
 
+  footer a {
+    color: var(--ink);
+    font-weight: 600;
+    text-underline-offset: 3px;
+  }
+
   footer .copy {
     margin-top: 2px;
     font-size: 12px;
-    opacity: 0.8;
-  }
-
-  footer a {
-    color: var(--accent);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  footer a:hover {
-    text-decoration: underline;
   }
 </style>
