@@ -17,13 +17,21 @@ const groups: Group[] = [
 
 const totalFields = groups.reduce((n, g) => n + g.fields.length, 0);
 let fieldIndex = 0;
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <main class="app">
   <header class="top">
     <div class="brand">
-      <img src={`${base}/icons/apple-touch-icon-120x120.png`} alt="" width="36" height="36" />
+      <svg class="logo" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true" focusable="false">
+        <rect width="36" height="36" rx="10" fill="#2a2e42" />
+        <rect x="9" y="7" width="18" height="22" rx="3.5" fill="none" stroke="#fff" stroke-width="1.8" />
+        <rect x="12" y="10.2" width="12" height="4.6" rx="1.2" fill="#fff" />
+        <g fill="#fff">
+          <circle cx="13.2" cy="19.2" r="1.4" /><circle cx="18" cy="19.2" r="1.4" /><circle cx="22.8" cy="19.2" r="1.4" />
+          <circle cx="13.2" cy="24.2" r="1.4" /><circle cx="18" cy="24.2" r="1.4" />
+        </g>
+        <circle cx="22.8" cy="24.2" r="1.4" fill="#98a4ff" />
+      </svg>
       <h1>حاسیبە</h1>
     </div>
     <button type="button" class="reset" id="reset-button">
@@ -241,8 +249,8 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     gap: 12px;
   }
 
-  .brand img {
-    border-radius: 9px;
+  .logo {
+    flex: none;
   }
 
   h1 {

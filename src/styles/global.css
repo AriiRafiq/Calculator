@@ -1,5 +1,5 @@
 /*
- * Design tokens. Slate and orange come from the app icon (public/icons);
+ * Design tokens. Slate ink with a slate-blue focus colour;
  * green and red are reserved for gain and loss.
  */
 :root {
@@ -14,9 +14,9 @@
   --ink: #1d2030;
   --muted: #5b6173; /* 5.9:1 on --surface */
 
-  /* Brand + interaction (orange is for the mark and focus only, never text) */
-  --accent: #e8700a;
-  --focus: rgba(232, 112, 10, 0.28);
+  /* Interaction: focus ring, caret, selection (never used for gain/loss) */
+  --accent: #4a5bd0; /* 5.9:1 on white */
+  --focus: rgba(74, 91, 208, 0.22);
   --row-focus: #f5f6fa;
 
   /* Meaning */
@@ -41,8 +41,8 @@
     --line: #2d3144;
     --ink: #eceef5;
     --muted: #a1a7bb; /* 6.8:1 on --surface */
-    --accent: #ff9f2e;
-    --focus: rgba(255, 159, 46, 0.3);
+    --accent: #98a4ff; /* 6.6:1 on --surface */
+    --focus: rgba(152, 164, 255, 0.3);
     --row-focus: #272a3d;
     --pos: #3ddc97;
     --neg: #ff7a88;
