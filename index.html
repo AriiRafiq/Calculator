@@ -1,68 +1,109 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ckb" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Calculator</title>
-    <link rel="icon" href="icons/icon.png" type="image/x-icon">
+    <meta name="theme-color" content="#013220">
+    <meta name="description" content="حاسیبە - ژمێرەری ئاسان بۆ ژمێرینی ئەنجامی مانگانە">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="حاسیبە">
+    <title>حاسیبە - Calculator</title>
+    <link rel="icon" href="icons/icon.png" type="image/png">
     <link rel="apple-touch-icon" sizes="120x120" href="icons/apple-touch-icon-120x120.png">
     <link rel="apple-touch-icon" sizes="152x152" href="icons/apple-touch-icon-152x152.png">
     <link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167x167.png">
     <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon-180x180.png">
+    <link rel="manifest" href="manifest.json">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+    <div class="background" aria-hidden="true"></div>
 
-    <!-- Background -->
-    <div class="background"></div>
-	
-    <div class="container">
-		<h1 id="title">حاسیبە</h1>
+    <main class="container">
+        <h1>حاسیبە</h1>
 
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number1" placeholder="Enter a number">
-            <label for="number1">پارەی ماڵەوە لە سەرەتادا؟</label>
-        </div>
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number2" placeholder="Enter a number">
-            <label for="number2">پارەی ماڵەوە لە کۆتایدا؟</label>
-        </div>
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number3" placeholder="Enter a number">
-            <label for="number3">بڕی مەسرەف؟</label>
-        </div>
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number4" placeholder="Enter a number">
-            <label for="number4">هەیەی بەرهەم لە سەرەتا؟</label>
-        </div>
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number5" placeholder="Enter a number">
-            <label for="number5">هەیەی بەرهەم لە کۆتایی؟</label>
-        </div>
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number6" placeholder="Enter a number">
-            <label for="number6">بڕی قازانجی کۆمپانیا؟</label>
-        </div>
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number7" placeholder="Enter a number">
-            <label for="number7">قەرزدارەکان لە سەرەتا؟</label>
-        </div>
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number8" placeholder="Enter a number">
-            <label for="number8">قەرزدارەکان لە کۆتایی؟</label>
-        </div>
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number9" placeholder="Enter a number">
-            <label for="number9">داواکارەکان لە سەرەتا؟</label>
-        </div>
-        <div class="input-field">
-            <input type="number" inputmode="numeric" id="number10" placeholder="Enter a number">
-            <label for="number10">داواکارەکان لە کۆتایی؟</label>
-        </div>
-        <button class="calculate-button" onclick="calculateResult()">Calculate</button>
-        <div class="result" id="result"></div>
-		<footer> <p>2024 - © All rights reserved to the developer <a href="https://t.me/AriRafiq" target="_blank">Ari</a> </p>    </footer>
-    </div>
+        <form id="calc-form" novalidate autocomplete="off">
+
+            <fieldset class="group">
+                <legend>پارەی ماڵەوە</legend>
+                <div class="pair">
+                    <div class="field">
+                        <label for="cashStart">لە سەرەتا</label>
+                        <input type="text" inputmode="decimal" enterkeyhint="next" id="cashStart" placeholder="0">
+                    </div>
+                    <div class="field">
+                        <label for="cashEnd">لە کۆتایی</label>
+                        <input type="text" inputmode="decimal" enterkeyhint="next" id="cashEnd" placeholder="0">
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="field single">
+                <label for="expenses">بڕی مەسرەف</label>
+                <input type="text" inputmode="decimal" enterkeyhint="next" id="expenses" placeholder="0">
+            </div>
+
+            <fieldset class="group">
+                <legend>هەیەی بەرهەم</legend>
+                <div class="pair">
+                    <div class="field">
+                        <label for="stockStart">لە سەرەتا</label>
+                        <input type="text" inputmode="decimal" enterkeyhint="next" id="stockStart" placeholder="0">
+                    </div>
+                    <div class="field">
+                        <label for="stockEnd">لە کۆتایی</label>
+                        <input type="text" inputmode="decimal" enterkeyhint="next" id="stockEnd" placeholder="0">
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="field single">
+                <label for="profit">بڕی قازانجی کۆمپانیا</label>
+                <input type="text" inputmode="decimal" enterkeyhint="next" id="profit" placeholder="0">
+            </div>
+
+            <fieldset class="group">
+                <legend>قەرزدارەکان</legend>
+                <div class="pair">
+                    <div class="field">
+                        <label for="debtorsStart">لە سەرەتا</label>
+                        <input type="text" inputmode="decimal" enterkeyhint="next" id="debtorsStart" placeholder="0">
+                    </div>
+                    <div class="field">
+                        <label for="debtorsEnd">لە کۆتایی</label>
+                        <input type="text" inputmode="decimal" enterkeyhint="next" id="debtorsEnd" placeholder="0">
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="group">
+                <legend>داواکارەکان</legend>
+                <div class="pair">
+                    <div class="field">
+                        <label for="creditorsStart">لە سەرەتا</label>
+                        <input type="text" inputmode="decimal" enterkeyhint="done" id="creditorsStart" placeholder="0">
+                    </div>
+                    <div class="field">
+                        <label for="creditorsEnd">لە کۆتایی</label>
+                        <input type="text" inputmode="decimal" enterkeyhint="done" id="creditorsEnd" placeholder="0">
+                    </div>
+                </div>
+            </fieldset>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary">ژماردن</button>
+                <button type="reset" class="btn btn-secondary" id="reset-button">پاککردنەوە</button>
+            </div>
+        </form>
+
+        <div class="result" id="result" role="status" aria-live="polite" hidden></div>
+
+        <footer>
+            <p>© <span dir="ltr">2024 – <span id="year">2026</span></span> ·هەموو مافەکان پارێزراوە بۆ گەشەپێدەر
+                <a href="https://t.me/AriRafiq" target="_blank" rel="noopener noreferrer" dir="ltr">Ari</a></p>
+        </footer>
+    </main>
 
     <script src="script.js"></script>
 </body>

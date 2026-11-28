@@ -1,101 +1,188 @@
-body, html {
-    height: 100%;
-    margin: 0;
-    font-family: Arial, sans-serif;
-	font-size: 14px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
-	color: #fff;
+:root {
+    --green-dark: #013220;
+    --green-mid: #026e26;
+    --green-deep: #013c14;
+    --button: #2e7d32;
+    --button-hover: #256628;
+    --accent: #ffcc00;
+    --error: #ffb4ab;
 }
 
-.container {
-    position: relative;
-    z-index: 1;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 10px;
-    padding: 15px;
-    backdrop-filter: blur(8px);
-    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
-    border: 1px solid rgba(255, 255, 255, 0.3);
-    text-align: center;
-    width: 300px; 
-    height: auto;
-    max-height: 80vh;
-    margin-bottom: 16px;
-    direction: ltr;
-    overflow: auto;
+*, *::before, *::after {
+    box-sizing: border-box;
+}
+
+html {
+    background: var(--green-dark);
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 16px;
+    font-family: Arial, Tahoma, sans-serif;
+    font-size: 14px;
+    color: #fff;
 }
 
 .background {
-    position: absolute;
-    width: 100%;
-    height: 102%;
-    background: linear-gradient(135deg, #013220 0%, #026e26 50%, #013c14 100%);
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-mid) 50%, var(--green-deep) 100%);
     z-index: -1;
 }
 
+.container {
+    width: min(100%, 400px);
+    margin: auto;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.1);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 10px;
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+}
+
 h1 {
+    margin: 0 0 16px;
     text-align: center;
-    color: #fff;
-    margin-bottom: 10px;
     font-size: 24px;
 }
 
-.input-field {
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
+/* Fields */
+fieldset {
+    margin: 0 0 14px;
+    padding: 0;
+    border: 0;
+    min-width: 0;
 }
 
-.input-field input {
+legend {
+    padding: 0;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+.field {
+    margin-bottom: 14px;
+    min-width: 0;
+}
+
+.group .field {
+    margin-bottom: 0;
+}
+
+.pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+label {
+    display: block;
+    margin-bottom: 4px;
+}
+
+input {
     width: 100%;
     padding: 10px;
-    margin: 5px 0;
-    box-sizing: border-box;
-    border-radius: 4px;
+    font-size: 16px; /* 16px+ stops iOS Safari from zooming on focus */
+    font-family: inherit;
     border: 1px solid #ccc;
+    border-radius: 4px;
+    background: #fff;
+    color: #111;
+    text-align: left;
+    direction: ltr; /* numbers are written left-to-right */
 }
 
-.input-field label {
-    margin-left: 10px;
-	color: #fff;
+input::placeholder {
+    color: #767676;
 }
 
-.calculate-button {
-    background-color: #4caf50;
-    color: white;
-    border: none;
-    padding: 10px;
+input.invalid {
+    border: 2px solid #d93025;
+    background: #fff4f3;
+}
+
+/* Buttons */
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+}
+
+.btn {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    color: #fff;
+    border: 0;
     border-radius: 4px;
     cursor: pointer;
-    font-size: 12px;
-    width: 100%;
-    margin-top: 15px;
 }
 
-.calculate-button:hover {
-	background-color: #388e3c;
+.btn-primary {
+    flex: 2;
+    background: var(--button);
 }
 
+.btn-primary:hover {
+    background: var(--button-hover);
+}
+
+.btn-secondary {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* Result */
 .result {
     margin-top: 20px;
+    padding: 12px;
+    text-align: center;
     font-size: 18px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.25);
 }
 
+.result[hidden] {
+    display: none;
+}
+
+.result.positive { border: 1px solid #81c784; }
+.result.negative { border: 1px solid #ff8a80; }
+.result.error { color: var(--error); font-size: 15px; }
+
+/* Footer */
 footer {
-    position: relative;
-    bottom: 0px;
-    width: 100%;
-    color: #fff;
+    margin-top: 12px;
+    padding: 10px 0 0;
     text-align: center;
-    padding: 10px 0;
     font-size: 13px;
 }
 
+footer p {
+    margin: 0;
+}
+
 footer a {
-    color: #ffcc00;
+    color: var(--accent);
     text-decoration: none;
 }
 
@@ -103,25 +190,13 @@ footer a:hover {
     text-decoration: underline;
 }
 
-
-/* Slider */
-::-webkit-scrollbar {
-    width: 5px;
+/* Scrollbar (WebKit + Firefox) */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: #888 rgba(0, 0, 0, 0.1);
 }
 
-/* Scrollbar path */
-::-webkit-scrollbar-track {
-    background-color: Rgb(0,0,0,0.1);
-    border-radius: 8px;
-}
-
-/* Scroll bar grab */
-::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 10px;
-}
-
-/* Hold the scroll bar when scrolling */
-::-webkit-scrollbar-thumb:hover {
-    background: #555;
-}
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background-color: rgba(0, 0, 0, 0.1); border-radius: 8px; }
+::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #555; }
