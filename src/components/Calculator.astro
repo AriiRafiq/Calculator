@@ -417,17 +417,14 @@ const rows = [
     color: var(--neg);
   }
 
-  /* Result panel (sticks to the bottom of the screen while scrolling) */
+  /* Result panel (a normal block at the bottom of the page) */
   .result {
-    position: sticky;
-    bottom: 12px;
-    z-index: 5;
     margin-top: 18px;
     padding: 14px 16px;
-    background: var(--panel); /* opaque so cards scrolling underneath never show through */
+    background: var(--panel);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    box-shadow: 0 -6px 30px rgba(0, 0, 0, 0.25);
+    box-shadow: var(--shadow);
   }
 
   .result-main {
@@ -510,8 +507,6 @@ const rows = [
   }
 
   .details ul {
-    max-height: 38vh;
-    overflow-y: auto;
     margin: 6px 0 0;
     padding: 0;
     list-style: none;
