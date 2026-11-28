@@ -55,11 +55,11 @@ let fieldIndex = 0;
               const index = fieldIndex++;
               return (
                 <div class="field">
-                  <label class="row" for={field.id}>
-                    <span class="row-label">
+                  <div class="row">
+                    <label class="row-label" for={field.id}>
                       <span class="sr-only">{group.title} – </span>
                       {field.label ?? 'بڕ'}
-                    </span>
+                    </label>
                     <input
                       type="text"
                       id={field.id}
@@ -69,7 +69,8 @@ let fieldIndex = 0;
                       placeholder="0"
                       dir="ltr"
                     />
-                  </label>
+                    <button type="button" class="sign" tabindex="-1" aria-pressed="false" aria-label="گۆڕینی نیشانە" data-sign-for={field.id}>±</button>
+                  </div>
                   <p class="error" id={`e-${field.id}`} data-error-for={field.id} hidden>
                     ژمارەی دروست بنووسە
                   </p>
@@ -97,7 +98,7 @@ let fieldIndex = 0;
 </main>
 
 <script>
-  import { FIELD_IDS, parseValue, calculate, breakdown, formatNumber } from '../lib/calculate.js';
+  import { FIELD_IDS, parseValue, isIncomplete, calculate, breakdown, formatNumber } from '../lib/calculate.js';
 
   const STORAGE_KEY = 'calculator-values-v1'; // same key/format as previous versions
   const form = document.getElementById('calc-form') as HTMLFormElement;
@@ -122,6 +123,22 @@ let fieldIndex = 0;
     else input.removeAttribute('aria-describedby');
   }
 
+  // The ± button reflects whether the field currently starts with a minus.
+  function syncSign(input: HTMLInputElement) {
+    const btn = document.querySelector<HTMLButtonElement>(`[data-sign-for="${input.id}"]`);
+    if (!btn) return;
+    const negative = /^[-\u2212]/.test(input.value.trim());
+    btn.setAttribute('aria-pressed', String(negative));
+  }
+
+  function toggleSign(input: HTMLInputElement) {
+    const v = input.value.trim();
+    input.value = /^[-\u2212]/.test(v) ? v.slice(1) : '-' + v;
+    input.dispatchEvent(new Event('input', { bubbles: true })); // reuse update + save
+    input.focus();
+    input.setSelectionRange(input.value.length, input.value.length);
+  }
+
   function clearEffects() {
     effects.forEach((el) => {
       el.textContent = '0';
@@ -136,11 +153,13 @@ let fieldIndex = 0;
 
     for (const input of inputs) {
       const raw = input.value.trim();
-      const parsed = parseValue(raw);
+      const incomplete = isIncomplete(raw); // "-" or "." while typing: no error yet, counts as nothing
+      const parsed = incomplete ? 0 : parseValue(raw);
       const bad = Number.isNaN(parsed);
-      if (raw !== '') anyFilled = true;
+      if (raw !== '' && !incomplete) anyFilled = true;
       anyBad ||= bad;
       setInvalid(input, bad);
+      syncSign(input);
       values[input.id] = parsed;
     }
 
@@ -204,6 +223,17 @@ let fieldIndex = 0;
       event.preventDefault();
       if (index < inputs.length - 1) inputs[index + 1].focus();
       else input.blur();
+    });
+  });
+
+  // ± buttons, and tapping anywhere on a row focuses its field.
+  document.querySelectorAll<HTMLButtonElement>('[data-sign-for]').forEach((btn) => {
+    btn.addEventListener('click', () => toggleSign(document.getElementById(btn.dataset.signFor!) as HTMLInputElement));
+  });
+  document.querySelectorAll<HTMLElement>('.row').forEach((row) => {
+    row.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('button, input')) return;
+      row.querySelector('input')!.focus();
     });
   });
 
@@ -354,8 +384,39 @@ let fieldIndex = 0;
   .row-label {
     flex: none;
     min-width: 5.5em;
+    align-self: stretch;
+    display: flex;
+    align-items: center;
     font-size: 15px;
     color: var(--muted);
+    cursor: text;
+  }
+
+  /* ± toggles the sign: phone keypads (iOS especially) have no minus key */
+  .sign {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-inline-end: -8px; /* keeps the visual edge near the row padding */
+    font: inherit;
+    font-size: 20px;
+    line-height: 1;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+  }
+
+  .sign:hover {
+    background: var(--surface);
+  }
+
+  .sign[aria-pressed='true'] {
+    color: var(--neg);
+    border-color: var(--neg);
+    background: color-mix(in srgb, var(--neg) 10%, var(--surface));
   }
 
   input {

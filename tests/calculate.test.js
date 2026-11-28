@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FIELD_IDS, parseValue, calculate, breakdown, formatNumber } from '../src/lib/calculate.js';
+import { FIELD_IDS, parseValue, isIncomplete, calculate, breakdown, formatNumber } from '../src/lib/calculate.js';
 
 // The original site's formula, copied verbatim from the old script.js
 // (num1..num10 map to FIELD_IDS in order).
@@ -52,4 +52,26 @@ test('formatNumber hides floating-point noise', () => {
   assert.equal(formatNumber(-0.001), '0');
   assert.equal(formatNumber(5, true), '+5');
   assert.equal(formatNumber(-5, true), '-5');
+});
+
+test('negative numbers parse, including Unicode minus and Arabic digits', () => {
+  assert.equal(parseValue('-50'), -50);
+  assert.equal(parseValue('-0.5'), -0.5);
+  assert.equal(parseValue('-.5'), -0.5);
+  assert.equal(parseValue('\u2212300'), -300);
+  assert.equal(parseValue('-\u0661\u0662\u0663'), -123);
+  assert.ok(Number.isNaN(parseValue('--5')));
+  assert.ok(Number.isNaN(parseValue('5-')));
+});
+
+test('isIncomplete flags numbers still being typed, not errors or empties', () => {
+  for (const t of ['-', '.', '-.', '\u2212']) assert.equal(isIncomplete(t), true, t);
+  for (const t of ['', ' ', '5', '-5', 'abc', '1.2.3', '--']) assert.equal(isIncomplete(t), false, JSON.stringify(t));
+});
+
+test('calculate() handles negative inputs like the original formula', () => {
+  for (let t = 0; t < 500; t++) {
+    const arr = FIELD_IDS.map(() => Math.round((Math.random() * 2000 - 1000) * 100) / 100);
+    assert.equal(calculate(toValues(arr)), legacy(arr));
+  }
 });

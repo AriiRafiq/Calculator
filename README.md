@@ -13,7 +13,7 @@ result = profit
        - (debtorsEnd    - debtorsStart)    // قەرزدارەکان
 ```
 
-Empty fields count as 0. Latin, Arabic-Indic and Persian digits are accepted. Results are rounded to 2 decimals.
+Empty fields count as 0. Negative numbers: tap the ± button on a row (phone keypads such as iOS's have no minus key) or type `-`. Latin, Arabic-Indic and Persian digits are accepted. Results are rounded to 2 decimals.
 The formula lives in `src/lib/calculate.js` and is unit-tested against the original implementation.
 
 ## Commands

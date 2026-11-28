@@ -22,20 +22,41 @@ export const FIELD_IDS = [
 ];
 
 /**
- * Convert what the user typed into a number.
- * Accepts Latin, Arabic-Indic (٠-٩) and Persian (۰-۹) digits, the Arabic
- * decimal separator (٫) and thousands separators (, ٬ and spaces).
- * Returns 0 for an empty field and NaN for something that isn't a number.
+ * Normalise typed text: Arabic-Indic (٠-٩) and Persian (۰-۹) digits to Latin,
+ * the Arabic decimal separator (٫) to ".", and drop thousands separators
+ * (, ٬ and spaces). A Unicode minus (−) becomes "-".
  * @param {string} raw
- * @returns {number}
+ * @returns {string}
  */
-export function parseValue(raw) {
-  const text = String(raw)
+export function normalizeInput(raw) {
+  return String(raw)
     .replace(/[٠-٩]/g, (d) => d.charCodeAt(0) - 0x0660)
     .replace(/[۰-۹]/g, (d) => d.charCodeAt(0) - 0x06f0)
     .replace(/٫/g, '.')
     .replace(/[,٬\s]/g, '')
     .replace(/−/g, '-');
+}
+
+/**
+ * True for text that is a number still being typed ("-", ".", "-."): not an
+ * error yet, and counted as nothing. An empty field is not "incomplete".
+ * @param {string} raw
+ * @returns {boolean}
+ */
+export function isIncomplete(raw) {
+  const text = normalizeInput(raw);
+  return text !== '' && /^-?\.?$/.test(text);
+}
+
+/**
+ * Convert what the user typed into a number (see normalizeInput for the
+ * accepted digits and separators).
+ * Returns 0 for an empty field and NaN for something that isn't a number.
+ * @param {string} raw
+ * @returns {number}
+ */
+export function parseValue(raw) {
+  const text = normalizeInput(raw);
   if (text === '') return 0;
   return /^-?(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : NaN;
 }
